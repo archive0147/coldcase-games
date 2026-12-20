@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legacy Archive Terminal</title>
+<style>
+:root{--bg:#11120f;--panel:#1b1c18;--paper:#c9c2ad;--muted:#8e897a;--line:#575344;--red:#9b4b40;--glow:#c9c2ad}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#28271f 0,#11120f 60%);color:var(--paper);font:14px/1.6 "Courier New",monospace;min-height:100vh}
+header{padding:22px max(22px,calc((100% - 980px)/2));border-bottom:1px solid var(--line);background:#090a08eF;box-shadow:0 5px 25px #0008}
+.kicker{font-size:10px;letter-spacing:3px;color:var(--muted)}h1{font-size:clamp(20px,4vw,29px);letter-spacing:5px;margin:5px 0 0;font-weight:500}main{width:min(900px,calc(100% - 32px));margin:42px auto 70px}.panel{background:linear-gradient(145deg,#22231e,#181915);border:1px solid var(--line);padding:clamp(18px,4vw,30px);margin:18px 0;box-shadow:0 12px 35px #0006;position:relative}.panel:before{content:"";position:absolute;inset:5px;border:1px solid #ffffff08;pointer-events:none}.eyebrow{color:var(--muted);font-size:11px;letter-spacing:2px}h2{font-size:19px;letter-spacing:2px;font-weight:500;margin:8px 0 18px}.muted{color:var(--muted)}.warning{color:#c18a78}.stamp{display:inline-block;border:1px solid #8f6558;color:#bd8878;padding:3px 9px;letter-spacing:2px;font-size:11px;transform:rotate(-2deg);margin:4px 0 12px}
+label{display:block;color:#aaa38f;font-size:11px;letter-spacing:2px;margin:14px 0 5px}input{display:block;width:100%;max-width:440px;background:#0e0f0c;color:var(--paper);border:1px solid #6c6655;padding:12px;font:14px "Courier New",monospace;outline:none}input:focus{border-color:#c2b99f;box-shadow:0 0 0 2px #c2b99f22}button{font:13px "Courier New",monospace;letter-spacing:1px;color:var(--paper);background:#343329;border:1px solid #827b67;padding:11px 16px;cursor:pointer}button:hover{background:#4a4739}button:focus-visible{outline:2px solid var(--paper);outline-offset:3px}.primary{margin-top:18px}.record{display:flex;align-items:center;justify-content:space-between;gap:15px;width:100%;text-align:left;margin:9px 0;background:#151611;border-color:#504d40;padding:15px}.record strong{display:block;font-weight:600}.record small{display:block;color:var(--muted);margin-top:4px}.record .arrow{color:#8c846f;font-size:20px}.record:disabled{opacity:.45;cursor:not-allowed}.record:disabled:hover{background:#151611}.hidden{display:none!important}.doc{white-space:pre-wrap;line-height:1.85;background:#141510;border-left:2px solid #77705d;padding:18px;margin:18px 0;color:#c7c0ad;font-size:13px}.redact{background:#050505;color:#050505;padding:0 15px}.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:15px 0}.meta div{border:1px solid #403e34;padding:9px;color:#aaa38f;font-size:12px}.meta b{display:block;color:#d1c9b5;font-weight:500;margin-bottom:3px}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.progress{height:4px;background:#39382f;margin:14px 0 4px}.progress span{display:block;height:100%;background:#9c9279;width:0;transition:width .25s}.notice{border-left:2px solid var(--red);padding:8px 12px;color:#b79a8c;background:#281c19;margin:15px 0;font-size:12px}footer{text-align:center;color:#625f54;font-size:10px;letter-spacing:1px;padding:20px;border-top:1px solid #302f28}a{color:#c8bda4}
+@media(max-width:520px){header{padding:18px}.record{padding:12px}.doc{padding:13px;font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="kicker">INTERNAL NETWORK // LEGACY ACCESS</div><h1>ARCHIVE TERMINAL</h1></header>
+<main>
+<section id="login" class="panel">
+ <div class="eyebrow">GENEVA NODE // LEGACY AUTHENTICATION SERVER</div>
+ <div class="stamp">RESTRICTED ACCESS</div>
+ <h2>IDENTIFICATION REQUIRED</h2>
+ <p class="muted">Enter authorised credentials to access the historical records terminal.</p>
+ <form id="loginForm" onsubmit="authenticate(event)">
+  <label for="username">USERNAME</label><input id="username" name="username" autocomplete="off" spellcheck="false" required>
+  <label for="password">PASSWORD</label><input id="password" name="password" type="password" required>
+  <button class="primary" id="authButton" type="submit" onclick="authenticate(event)">AUTHENTICATE →</button>
+ </form>
+ <p id="loginError" class="warning" role="status" aria-live="polite"></p>
+ <p class="muted" style="font-size:11px;margin-top:24px">NOTICE: ACCESS ATTEMPTS MAY BE RECORDED. UNAUTHORISED DISTRIBUTION PROHIBITED.</p>
+</section>
+
+<section id="archive" class="hidden">
+ <div class="panel">
+  <div class="topline"><div><div class="eyebrow">RECORDS DIVISION // TERMINAL 04</div><h2>WELCOME, ARCHIVED USER.</h2></div><div class="stamp">LEGACY SYSTEM</div></div>
+  <div class="meta"><div><b>ACCOUNT</b>archive0471</div><div><b>ACCESS LEVEL</b>UNVERIFIED</div><div><b>LAST SUCCESSFUL ACCESS</b>17 AUGUST 1998</div><div><b>ACCOUNT STATUS</b><span class="warning">NOT FOUND IN CURRENT INDEX</span></div></div>
+  <div class="notice">SYSTEM MESSAGE: Some historical records may have been altered, moved, or removed. Report discrepancies to the Records Division.</div>
+ </div>
+ <div class="panel">
+  <div class="topline"><h2>AVAILABLE RECORDS</h2><span class="eyebrow" id="progressText">0 / 5 REVIEWED</span></div>
+  <div class="progress"><span id="progressBar"></span></div>
+  <p class="muted" style="font-size:11px">Select each record. Additional material may become available after review.</p>
+  <button class="record" data-record="history"><span><strong>001 — INSTITUTIONAL HISTORY</strong><small>Historical overview / 1926–1998</small></span><span class="arrow">›</span></button>
+  <button class="record" data-record="departments"><span><strong>002 — DEPARTMENT DIRECTORY</strong><small>Internal organisational structure</small></span><span class="arrow">›</span></button>
+  <button class="record" data-record="personnel"><span><strong>003 — HISTORICAL PERSONNEL</strong><small>Employee records / incomplete</small></span><span class="arrow">›</span></button>
+  <button class="record" data-record="correspondence"><span><strong>004 — RESTRICTED CORRESPONDENCE</strong><small>Internal communication / 1998</small></span><span class="arrow">›</span></button>
+  <button class="record" data-record="staff"><span><strong>005 — STAFF ASSIGNMENT REGISTER</strong><small>Personnel roster / names withheld</small></span><span class="arrow">›</span></button>
+  <button class="record" id="secretRecord" data-record="register" disabled><span><strong>006 — ORIGINAL INSTITUTIONAL REGISTER</strong><small id="secretStatus">ACCESS LOCKED // REVIEW RECORDS 001–005</small></span><span class="arrow">▣</span></button>
+ </div>
+</section>
+
+<section id="viewer" class="panel hidden">
+ <div class="topline"><div class="eyebrow">ARCHIVE DOCUMENT VIEWER</div><button id="backButton">← RETURN TO INDEX</button></div>
+ <div id="documentContent"></div>
+</section>
+</main>
+<footer>LEGACY ARCHIVE SYSTEM // EST. 1926 // INTERNAL USE ONLY</footer>
+<script>
+const reviewed = new Set();
+const documents = {
+history: `<div class="eyebrow">DOCUMENT 001 / HISTORICAL RECORD</div><h2>INSTITUTIONAL HISTORY</h2><div class="stamp">ARCHIVE COPY</div><div class="meta"><div><b>FOUNDATION DATE</b>1926</div><div><b>HEADQUARTERS</b>Geneva, Switzerland</div><div><b>ORIGINAL PURPOSE</b>Scientific and medical research</div></div><div class="doc">The institution was established in 1926 by a group of five researchers whose shared interests included neurology, medicine, behavioural science and statistical research.\n\nIts original charter described an international research initiative intended to advance scientific understanding.\n\nDuring its early years, the institution developed relationships with research facilities across several countries. By the late 1940s, its internal structure had expanded considerably.\n\nRecords from this period are incomplete. A number of original founding documents are no longer held in the historical archive.\n\nNOTE: The official institutional name recorded in the earliest surviving documents differs from the name currently used in public publications.\n\nThe original charter remains unavailable.</div><p class="warning">CROSS-REFERENCE: H-01 / ORIGINAL CHARTER</p>`,
+departments: `<div class="eyebrow">DOCUMENT 002 / INTERNAL DIRECTORY</div><h2>DEPARTMENT DIRECTORY</h2><div class="doc">INSTITUTIONAL STRUCTURE\n\n01 — SCIENTIFIC RESEARCH\nMedical, neurological and experimental research.\n\n02 — RECORDS & ARCHIVES\nPersonnel records, research documentation and historical preservation.\n\n03 — INTELLIGENCE\nInformation collection and internal assessments.\n\n04 — INTERNATIONAL RELATIONS\nExternal partnerships and international operations.\n\n05 — EXECUTIVE COUNCIL\nInstitutional administration and authorisation.\n\n--------------------------------\nACCESS NOTE:\nDepartmental employees are not automatically authorised to access records held by other divisions. Requests involving historical research files must be approved by the Executive Office.\n\nA previous organisational chart included an additional administrative category. That category does not appear in the current directory.\n\nIts removal date is not recorded.</div><p class="warning">REFERENCE: ORGANISATIONAL REVISION / 1980</p>`,
+personnel: `<div class="eyebrow">DOCUMENT 003 / PERSONNEL ARCHIVE</div><h2>HISTORICAL PERSONNEL</h2><div class="stamp">UNVERIFIED RECORD</div><div class="doc">SEARCH RESULT: EMPLOYEE 0471\n\nNAME: NOT FOUND\nPOSITION: SENIOR RESEARCH ASSOCIATE\nDIVISION: RESEARCH\nSTART DATE: 03 MAY 1968\nEND DATE: NOT RECORDED\nSUPERVISOR: E. VOSS\n\n--------------------------------\nADDITIONAL INFORMATION:\nThe employee number appears in historical payroll records and access registers. The original appointment record is missing.\n\nA personnel review conducted in 1998 found inconsistencies between the paper archive and digitised records. The employee's departure was never formally documented in the surviving personnel file.\n\nSYSTEM NOTE:\nThis account was accessed on 17 AUGUST 1998. The identity of the user responsible for that access cannot be established.\n\nA second access attempt was recorded.\nDATE: [REDACTED]\nUSER: [REDACTED]</div><p class="warning">THIS RECORD HAS NOT BEEN VERIFIED.</p>`,
+correspondence: `<div class="eyebrow">DOCUMENT 004 / RESTRICTED COMMUNICATION</div><h2>INTERNAL CORRESPONDENCE</h2><div class="stamp">RESTRICTED</div><div class="meta"><div><b>DATE</b>17 AUGUST 1998</div><div><b>FROM</b>RECORDS DIVISION</div><div><b>TO</b>EXECUTIVE OFFICE</div></div><div class="doc">SUBJECT: HISTORICAL PERSONNEL DISCREPANCIES\n\nThe discrepancies concerning employee 0471 remain unresolved. The paper records cannot be reconciled with the current digital index.\n\nA request was submitted to restore the original appointment record. The request was denied.\n\nThe reason provided was:\n\n“THE RECORD MUST REMAIN AS IT IS.”\n\nThis explanation does not appear in the original review instructions.\n\nA further concern has been raised regarding the historical institution register. The register contains an additional entry that does not correspond to any currently recognised department.\n\nI recommend that the original record be located before further changes are made.\n\n--------------------------------\nHANDWRITTEN ADDITION:\n\nDo not send another request.\n\nThey know we are looking.</div><p class="warning">ATTACHMENT REFERENCED: NOT FOUND</p>`,
+staff: `<div class="eyebrow">DOCUMENT 005 / PERSONNEL RECORDS</div><h2>STAFF ASSIGNMENT REGISTER</h2><div class="stamp">IDENTITIES WITHHELD</div><p class="muted">EXTRACT FROM THE CENTRAL PERSONNEL INDEX // REVISION 06 / 1974</p><div class="doc">The following employees were listed as active at the time of the last verified review. Names have been withheld in accordance with archive-protection protocol. Job titles and departmental assignments remain visible.
+
+EMPLOYEE 0014
+NAME: <span class="redact">████████████</span>
+POSITION: DIRECTOR OF NEUROLOGICAL RESEARCH
+DEPARTMENT: SCIENTIFIC RESEARCH
+STATUS: ACTIVE
+
+--------------------------------
+
+EMPLOYEE 0022
+NAME: <span class="redact">████████████</span>
+POSITION: SENIOR MEMORY RESEARCHER
+DEPARTMENT: SCIENTIFIC RESEARCH
+STATUS: TRANSFERRED — FILE INCOMPLETE
+
+--------------------------------
+
+EMPLOYEE 0031
+NAME: <span class="redact">████████████</span>
+POSITION: BEHAVIOURAL ASSESSMENT SPECIALIST
+DEPARTMENT: SCIENTIFIC RESEARCH
+STATUS: ACTIVE
+
+--------------------------------
+
+EMPLOYEE 0047
+NAME: <span class="redact">████████████</span>
+POSITION: ARCHIVE RECORDS OFFICER
+DEPARTMENT: RECORDS & ARCHIVES
+STATUS: STATUS UNCONFIRMED
+
+--------------------------------
+
+EMPLOYEE 0471
+NAME: <span class="redact">████████████</span>
+POSITION: SENIOR RESEARCH ASSOCIATE
+DEPARTMENT: SCIENTIFIC RESEARCH
+STATUS: NO LONGER LISTED
+
+--------------------------------
+
+EMPLOYEE 0052
+NAME: <span class="redact">████████████</span>
+POSITION: PERSONNEL INDEX CLERK
+DEPARTMENT: RECORDS & ARCHIVES
+STATUS: FILE SEALED
+
+--------------------------------
+
+EMPLOYEE 0063
+NAME: <span class="redact">████████████</span>
+POSITION: INTERNAL INFORMATION ANALYST
+DEPARTMENT: INTELLIGENCE
+STATUS: TRANSFER RECORD MISSING
+
+--------------------------------
+
+EMPLOYEE 0089
+NAME: <span class="redact">████████████</span>
+POSITION: EXECUTIVE OFFICE SECRETARY
+DEPARTMENT: EXECUTIVE COUNCIL
+STATUS: ACTIVE</div><div class="notice">ARCHIVE NOTE: Employee 0471 appears in payroll, access logs and departmental records. No matching name appears in the current personnel index.</div><p class="warning">CROSS-REFERENCE: PERSONNEL FILE 0471 / ORIGINAL APPOINTMENT RECORD</p>`,
+register: `<div class="eyebrow">DOCUMENT 006 / ORIGINAL REGISTER</div><h2>INSTITUTIONAL REGISTER — EXTRACT</h2><div class="stamp">RECOVERED COPY</div><div class="meta"><div><b>DOCUMENT DATE</b>1926</div><div><b>RECOVERY DATE</b>17 AUGUST 1998</div><div><b>ARCHIVE CONDITION</b>PARTIAL</div></div><div class="doc">ENTRY 01 — FOUNDING BODY\n\nFive original researchers. Names recorded in founding charter.\n\nENTRY 02 — INSTITUTIONAL DESIGNATION\n\nV.E.I.L.\n\nThe surviving register expands the initials as:\nVanguard Experimental Intelligence Laboratory.\n\nENTRY 03 — ORIGINAL CLASSIFICATION\n\nINTERNAL RESEARCH INSTITUTION\n\nENTRY 04 — ARCHIVE CONTROL\n\nThe founding charter is to be held separately from the public institutional record. Access requires authorisation from the Executive Council.\n\n--------------------------------\nMARGIN NOTE — HANDWRITTEN\n\nThis is not the name we were told to use.\n\nWho changed it?</div><div class="notice">END OF AVAILABLE EXTRACT. REFERENCED ATTACHMENTS HAVE NOT BEEN LOCATED.</div>`
+};
+function authenticate(e){
+ if(e) e.preventDefault();
+ const u=document.getElementById('username').value.trim();
+ const p=document.getElementById('password').value;
+ const message=document.getElementById('loginError');
+ const submitButton=document.getElementById('authButton');
+ if(u==='archive0471' && p==='Geneva1926'){
+   message.textContent='ACCESS UPDATED. AUTHENTICATION ACCEPTED.';
+   message.classList.remove('warning');
+   message.style.color='#b8c5a0';
+   submitButton.disabled=true;
+   submitButton.textContent='ACCESS UPDATED';
+   window.setTimeout(()=>{
+     document.getElementById('login').classList.add('hidden');
+     document.getElementById('archive').classList.remove('hidden');
+     window.scrollTo({top:0,behavior:'smooth'});
+   },900);
+ } else {
+   message.textContent='INCORRECT CREDENTIALS. ACCESS DENIED.';
+   message.classList.add('warning');
+   message.style.color='';
+   document.getElementById('password').value='';
+   document.getElementById('password').focus();
+ }
+}
+function updateProgress(){const n=reviewed.size;document.getElementById('progressText').textContent=`${n} / 5 REVIEWED`;document.getElementById('progressBar').style.width=(n/5*100)+'%';if(n===5){const s=document.getElementById('secretRecord');s.disabled=false;document.getElementById('secretStatus').textContent='AVAILABLE // RECOVERED REGISTER EXTRACT';s.querySelector('.arrow').textContent='›';}}
+function openRecord(id){if(id==='register'&&reviewed.size<5)return;if(id!=='register')reviewed.add(id);updateProgress();document.getElementById('archive').classList.add('hidden');document.getElementById('viewer').classList.remove('hidden');document.getElementById('documentContent').innerHTML=documents[id];window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('[data-record]').forEach(b=>b.addEventListener('click',()=>openRecord(b.dataset.record)));
+document.getElementById('backButton').addEventListener('click',()=>{document.getElementById('viewer').classList.add('hidden');document.getElementById('archive').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});});
+</script>
+</body>
+</html>
